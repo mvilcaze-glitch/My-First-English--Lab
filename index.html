@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AstroVenture - Plataforma Educativa Espacial Interactiva</title>
+    <meta name="description" content="Aprende sobre astronomía y exploración espacial a través de simulaciones de gravedad en tiempo real, lecciones interactivas, desafíos de quiz y un glosario cósmico.">
+    <meta name="keywords" content="astronomía, simulación espacial, gravedad, leyes de kepler, quiz del espacio, educación interactiva, ciencia">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="AstroVenture - Plataforma Educativa Espacial Interactiva">
+    <meta property="og:description" content="Simulaciones interactivas de órbitas, lecciones interactivas sobre el cosmos y cuestionarios con certificado descargable.">
+    <meta property="og:image" content="assets/og-image.jpg">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Interactive Background Stars Canvas -->
+    <canvas id="stars-canvas"></canvas>
+
+    <!-- App Header & Navigation -->
+    <header class="app-header" id="main-header">
+        <div class="header-container">
+            <div class="logo" id="app-logo">
+                <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="6" stroke="url(#logo-grad)" stroke-width="2"/>
+                    <path d="M4 12C4 8 8 4 12 4M20 12C20 16 16 20 12 20" stroke="url(#logo-grad)" stroke-width="1.5" stroke-linecap="round"/>
+                    <ellipse cx="12" cy="12" rx="10" ry="3" transform="rotate(-30 12 12)" stroke="url(#logo-grad-accent)" stroke-width="1.5"/>
+                    <circle cx="15" cy="7" r="1" fill="#FFD700"/>
+                    <defs>
+                        <linearGradient id="logo-grad" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#00f2fe"/>
+                            <stop offset="1" stop-color="#4facfe"/>
+                        </linearGradient>
+                        <linearGradient id="logo-grad-accent" x1="4" y1="4" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#f857a6"/>
+                            <stop offset="1" stop-color="#ff5858"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <span class="logo-text">Astro<span class="gradient-text">Venture</span></span>
+            </div>
+            
+            <nav class="nav-menu" id="nav-menu">
+                <button class="nav-btn active" data-target="dashboard" id="nav-btn-dashboard">
+                    <span class="btn-icon">🌌</span> Panel
+                </button>
+                <button class="nav-btn" data-target="lessons" id="nav-btn-lessons">
+                    <span class="btn-icon">📖</span> Lecciones
+                </button>
+                <button class="nav-btn" data-target="simulator" id="nav-btn-simulator">
+                    <span class="btn-icon">🚀</span> Simulador
+                </button>
+                <button class="nav-btn" data-target="quiz" id="nav-btn-quiz">
+                    <span class="btn-icon">🏆</span> Desafío Quiz
+                </button>
+                <button class="nav-btn" data-target="glossary" id="nav-btn-glossary">
+                    <span class="btn-icon">🪐</span> Glosario
+                </button>
+            </nav>
+            
+            <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle Menu">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Views Container -->
+    <main class="app-main" id="main-content">
+        
+        <!-- ================= DASHBOARD PAGE ================= -->
+        <section id="dashboard-page" class="view-section active-view">
+            <div class="dashboard-hero">
+                <div class="hero-content">
+                    <div class="badge-tag">🛰️ Academia del Espacio Abierta</div>
+                    <h1 class="hero-title">Explora los Límites del <span class="text-glow">Universo</span></h1>
+                    <p class="hero-subtitle">Interactúa con las fuerzas del cosmos, domina la física planetaria y desbloquea insignias espaciales en una aventura de aprendizaje inmersiva.</p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" onclick="app.navigateTo('lessons')">Comenzar Lecciones</button>
+                        <button class="btn btn-secondary" onclick="app.navigateTo('simulator')">Ir al Simulador</button>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="planet-interactive-preview">
+                        <div class="orbiting-dot dot-1"></div>
+                        <div class="orbiting-dot dot-2"></div>
+                        <div class="orbiting-dot dot-3"></div>
+                        <div class="center-star"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Modules Grid -->
+            <div class="section-title-wrap">
+                <h2 class="section-title">Tu Progreso de Exploración</h2>
+                <div class="progress-container-global">
+                    <div class="progress-info">
+                        <span>Nivel de Cadete: <strong id="user-rank">Novato del Espacio</strong></span>
+                        <span id="global-progress-percent">0% Completado</span>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="global-progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modules-grid">
+                <!-- Lessons Card -->
+                <div class="module-card card-glow-cyan" onclick="app.navigateTo('lessons')" id="card-lessons">
+                    <div class="card-icon">📖</div>
+                    <h3>Lecciones Cósmicas</h3>
+                    <p>Viaja desde nuestro Sistema Solar hasta los misteriosos agujeros negros con lecciones interactivas interactivas.</p>
+                    <span class="card-link">Comenzar a aprender &rarr;</span>
+                </div>
+
+                <!-- Simulation Card -->
+                <div class="module-card card-glow-purple" onclick="app.navigateTo('simulator')" id="card-simulator">
+                    <div class="card-icon">🪐</div>
+                    <h3>Simulador Gravitacional</h3>
+                    <p>Controla las leyes de la física. Modifica la gravedad, lanza satélites y observa cómo orbitan alrededor de estrellas.</p>
+                    <span class="card-link">Lanzar simulador &rarr;</span>
+                </div>
+
+                <!-- Quiz Card -->
+                <div class="module-card card-glow-pink" onclick="app.navigateTo('quiz')" id="card-quiz">
+                    <div class="card-icon">🏆</div>
+                    <h3>Cuestionario de Cadete</h3>
+                    <p>Pon a prueba tus conocimientos sobre astrofísica y obtén tu certificado oficial de exploración espacial.</p>
+                    <span class="card-link">Empezar desafío &rarr;</span>
+                </div>
+
+                <!-- Glossary Card -->
+                <div class="module-card card-glow-blue" onclick="app.navigateTo('glossary')" id="card-glossary">
+                    <div class="card-icon">📚</div>
+                    <h3>Enciclopedia Estelar</h3>
+                    <p>Explora un diccionario completo con términos clave del espacio, misiones espaciales y fenómenos cósmicos.</p>
+                    <span class="card-link">Buscar términos &rarr;</span>
+                </div>
+            </div>
+
+            <!-- Daily facts ticker -->
+            <div class="fact-ticker-wrap">
+                <div class="fact-icon">🚀</div>
+                <div class="fact-content">
+                    <span class="fact-label">Dato Espacial del Día:</span>
+                    <span class="fact-text" id="daily-fact">Cargando dato del espacio...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= LESSONS PAGE ================= -->
+        <section id="lessons-page" class="view-section">
+            <div class="view-header">
+                <h2>Lecciones Interactivas</h2>
+                <p>Haz clic en cualquier tema para abrir la lección y poner a prueba tu curiosidad.</p>
+            </div>
+
+            <!-- Lessons Grid Selector -->
+            <div class="lessons-grid" id="lessons-list">
+                <!-- Lessons dynamically loaded here -->
+            </div>
+
+            <!-- Interactive Lesson Slide Deck Modal -->
+            <div class="lesson-modal" id="lesson-modal">
+                <div class="lesson-modal-content">
+                    <button class="close-modal" id="close-lesson-modal">&times;</button>
+                    
+                    <div class="lesson-progress-indicator">
+                        <div class="lesson-progress-track" id="lesson-progress-track"></div>
+                    </div>
+
+                    <div class="lesson-slide-container" id="slide-container">
+                        <!-- Slide content loaded dynamically -->
+                    </div>
+
+                    <div class="lesson-navigation">
+                        <button class="btn btn-secondary btn-sm" id="prev-slide-btn">Atrás</button>
+                        <span class="slide-counter" id="slide-counter">Slide 1 de 3</span>
+                        <button class="btn btn-primary btn-sm" id="next-slide-btn">Siguiente</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= SIMULATOR PAGE ================= -->
+        <section id="simulator-page" class="view-section">
+            <div class="view-header">
+                <h2>Laboratorio de Gravedad & Órbitas</h2>
+                <p>Modifica parámetros de gravedad y masa para guiar el curso de los cuerpos celestes en el espacio.</p>
+            </div>
+
+            <div class="simulator-layout">
+                <!-- Canvas Sandbox Window -->
+                <div class="simulator-canvas-container">
+                    <canvas id="orbit-canvas"></canvas>
+                    
+                    <!-- HUD Overlays -->
+                    <div class="hud-overlay hud-top-left">
+                        <div class="hud-stat">Masa de la Estrella: <span id="hud-star-mass">1.0x</span></div>
+                        <div class="hud-stat">Fuerza Gravitacional: <span id="hud-gravity">Normal</span></div>
+                    </div>
+                    <div class="hud-overlay hud-top-right">
+                        <div class="hud-stat">Velocidad Orbital: <span id="hud-velocity">0.0 km/s</span></div>
+                        <div class="hud-stat">Satélites Activos: <span id="hud-satellites">0</span></div>
+                    </div>
+                    
+                    <!-- Tip/Instructions -->
+                    <div class="hud-instruction" id="hud-instruction">
+                        💡 Haz clic y arrastra en el espacio negro para apuntar y lanzar un satélite en órbita.
+                    </div>
+                </div>
+
+                <!-- Simulation Controls Sidebar -->
+                <div class="simulator-controls">
+                    <h3 class="controls-title">Controles Físicos</h3>
+                    
+                    <!-- Gravity Adjustment Slider -->
+                    <div class="control-group">
+                        <label for="slider-gravity">Constante Gravitacional (G)</label>
+                        <input type="range" id="slider-gravity" min="0.1" max="3" step="0.1" value="1">
+                        <div class="slider-val"><span id="val-gravity">1.0</span> G</div>
+                    </div>
+
+                    <!-- Stellar Mass Slider -->
+                    <div class="control-group">
+                        <label for="slider-star-mass">Masa de la Estrella Central</label>
+                        <input type="range" id="slider-star-mass" min="50" max="300" step="10" value="150">
+                        <div class="slider-val"><span id="val-star-mass">150</span> M☉</div>
+                    </div>
+
+                    <!-- Presets Selection -->
+                    <div class="control-group">
+                        <label for="select-preset">Preconfiguraciones</label>
+                        <select id="select-preset" class="custom-select">
+                            <option value="stable">Órbita Circular Estable</option>
+                            <option value="decay">Colapso Orbital (Baja velocidad)</option>
+                            <option value="escape">Trayectoria de Escape (Alta velocidad)</option>
+                            <option value="binary">Estrella Binaria Virtual</option>
+                        </select>
+                    </div>
+
+                    <!-- Toggle settings -->
+                    <div class="control-group toggle-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="checkbox-trails" checked>
+                            <span class="checkmark"></span>
+                            Mostrar Estela de Órbita
+                        </label>
+                    </div>
+
+                    <!-- Control Buttons -->
+                    <div class="controls-actions">
+                        <button class="btn btn-primary btn-block" id="btn-clear-sim">Limpiar Satélites</button>
+                        <button class="btn btn-secondary btn-block" id="btn-pause-sim">Pausar Física</button>
+                    </div>
+
+                    <div class="physics-explanation card-glow-purple">
+                        <h4>Física en Acción:</h4>
+                        <p>Las órbitas se mantienen debido a un equilibrio entre la <strong>fuerza centrípeta</strong> (gravedad atrayendo el cuerpo) y la <strong>inercia</strong> del satélite. Si la velocidad es muy baja, colapsa; si es muy alta, escapa de la gravedad (velocidad de escape).</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= QUIZ PAGE ================= -->
+        <section id="quiz-page" class="view-section">
+            <div class="view-header">
+                <h2>Cuestionario de Cadete Espacial</h2>
+                <p>Demuestra lo aprendido en las lecciones y el simulador para graduarte como Explorador Galáctico.</p>
+            </div>
+
+            <div class="quiz-container shadow-glow">
+                
+                <!-- Start View -->
+                <div id="quiz-start-view" class="quiz-subview active-subview">
+                    <div class="quiz-intro">
+                        <div class="quiz-medal">🎖️</div>
+                        <h3>¿Listo para el lanzamiento, Recluta?</h3>
+                        <p>Este examen consta de 6 preguntas sobre el Sistema Solar, la gravedad, agujeros negros y astrofísica básica. Necesitas al menos el <strong>80% de respuestas correctas</strong> para recibir tu certificado oficial.</p>
+                        <button class="btn btn-primary btn-lg" id="btn-start-quiz">Iniciar Cuestionario</button>
+                    </div>
+                </div>
+
+                <!-- Active Quiz Question View -->
+                <div id="quiz-question-view" class="quiz-subview">
+                    <div class="quiz-progress-bar">
+                        <div class="progress-bar-fill" id="quiz-progress-fill" style="width: 0%"></div>
+                    </div>
+                    <div class="quiz-header-info">
+                        <span id="quiz-question-number">Pregunta 1 de 6</span>
+                        <span id="quiz-timer">Tiempo: --:--</span>
+                    </div>
+                    
+                    <h3 id="quiz-question-text" class="question-text">¿Cuál es el planeta más grande de nuestro sistema solar?</h3>
+                    
+                    <div class="quiz-options" id="quiz-options-container">
+                        <!-- Options dynamically loaded here -->
+                    </div>
+
+                    <div class="quiz-feedback-box" id="quiz-feedback-box">
+                        <div class="feedback-icon" id="feedback-icon">🚀</div>
+                        <div class="feedback-text" id="feedback-text">¡Respuesta correcta! Excelente trabajo.</div>
+                    </div>
+                    
+                    <div class="quiz-actions">
+                        <button class="btn btn-primary" id="btn-submit-answer" disabled>Enviar Respuesta</button>
+                        <button class="btn btn-secondary" id="btn-next-question" style="display: none;">Siguiente Pregunta</button>
+                    </div>
+                </div>
+
+                <!-- Results & Certificate View -->
+                <div id="quiz-results-view" class="quiz-subview">
+                    <div class="quiz-results-content">
+                        <div class="results-heading">
+                            <span id="results-icon">🎓</span>
+                            <h3 id="results-title">¡Felicitaciones! Has Aprobado</h3>
+                            <p id="results-description">Lograste responder correctamente <strong id="correct-count">0</strong> de 6 preguntas.</p>
+                        </div>
+
+                        <!-- Certificate generation box -->
+                        <div class="certificate-box" id="certificate-box">
+                            <div class="cert-input-wrap">
+                                <label for="cert-name-input">Introduce tu nombre para el certificado:</label>
+                                <div class="input-action-group">
+                                    <input type="text" id="cert-name-input" placeholder="Tu Nombre Aquí" maxlength="30" value="Explorador Estelar">
+                                    <button class="btn btn-primary" id="btn-generate-cert">Generar Certificado</button>
+                                </div>
+                            </div>
+                            
+                            <div class="cert-canvas-container">
+                                <canvas id="cert-canvas" width="600" height="400"></canvas>
+                            </div>
+
+                            <button class="btn btn-secondary btn-sm" id="btn-download-cert">💾 Descargar Certificado (PNG)</button>
+                        </div>
+
+                        <div class="results-actions">
+                            <button class="btn btn-primary" id="btn-retry-quiz">Volver a Intentar</button>
+                            <button class="btn btn-secondary" onclick="app.navigateTo('dashboard')">Ir al Panel Principal</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= GLOSSARY PAGE ================= -->
+        <section id="glossary-page" class="view-section">
+            <div class="view-header">
+                <h2>Enciclopedia Estelar</h2>
+                <p>Busca términos científicos y descubre detalles fascinantes sobre astrofísica.</p>
+            </div>
+
+            <div class="glossary-toolbar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="glossary-search" placeholder="Buscar un término (ej. gravedad, supernova, agujero negro)...">
+                </div>
+                <div class="filter-buttons" id="glossary-filters">
+                    <button class="filter-btn active" data-filter="all">Todos</button>
+                    <button class="filter-btn" data-filter="planets">Planetas</button>
+                    <button class="filter-btn" data-filter="stars">Estrellas</button>
+                    <button class="filter-btn" data-filter="physics">Física</button>
+                    <button class="filter-btn" data-filter="missions">Misiones</button>
+                </div>
+            </div>
+
+            <div class="glossary-grid" id="glossary-grid">
+                <!-- Glossary cards loaded dynamically -->
+            </div>
+        </section>
+        
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-container">
+            <p>&copy; 2026 AstroVenture Academia Espacial. Diseñado para inspirar curiosidad y ciencia.</p>
+            <div class="footer-links">
+                <a href="#dashboard" onclick="event.preventDefault(); app.navigateTo('dashboard')">Inicio</a>
+                <a href="#simulator" onclick="event.preventDefault(); app.navigateTo('simulator')">Simulador</a>
+                <a href="#quiz" onclick="event.preventDefault(); app.navigateTo('quiz')">Desafío</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JS Scripts imports -->
+    <script src="app.js"></script>
+    <script src="simulation.js"></script>
+    <script src="quiz.js"></script>
+    <script>
+        // Init the application when everything is loaded
+        window.addEventListener('DOMContentLoaded', () => {
+            app.init();
+        });
+    </script>
+</body>
+</html>
